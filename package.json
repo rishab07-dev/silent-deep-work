@@ -1,0 +1,22 @@
+{
+  "name": "silent-deep-work",
+  "version": "1.0.0",
+  "description": "Silent Deep-Work Accountability Rooms — body doubling with server-authoritative timer sync, backend-enforced focus silence, and TTL presence.",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "express": "^4.21.2",
+    "ioredis": "^5.4.2",
+    "pg": "^8.13.3",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.1"
+  }
+}
