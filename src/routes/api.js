@@ -102,6 +102,13 @@ export function createApiRouter({ db, store, engine, cfg = {}, fetchImpl = fetch
       const { code, state, error } = req.query;
 
       if (error || !code || !state || !expectedState || state !== expectedState) {
+        console.error('Google OAuth callback failed: state/code check', {
+          error,
+          hasCode: Boolean(code),
+          hasState: Boolean(state),
+          hasExpectedState: Boolean(expectedState),
+          stateMatch: state === expectedState,
+        });
         clearOAuthStateCookie(res);
         return res.redirect('/?auth_error=oauth_failed');
       }
@@ -118,6 +125,8 @@ export function createApiRouter({ db, store, engine, cfg = {}, fetchImpl = fetch
         }),
       });
       if (!tokenRes.ok) {
+        const errBody = await tokenRes.text().catch(() => '');
+        console.error('Google OAuth callback failed: token exchange', tokenRes.status, errBody);
         clearOAuthStateCookie(res);
         return res.redirect('/?auth_error=oauth_failed');
       }
@@ -127,11 +136,14 @@ export function createApiRouter({ db, store, engine, cfg = {}, fetchImpl = fetch
         headers: { Authorization: `Bearer ${tokenData.access_token}` },
       });
       if (!userRes.ok) {
+        const errBody = await userRes.text().catch(() => '');
+        console.error('Google OAuth callback failed: userinfo', userRes.status, errBody);
         clearOAuthStateCookie(res);
         return res.redirect('/?auth_error=oauth_failed');
       }
       const profile = await userRes.json();
       if (!profile.id || !profile.email) {
+        console.error('Google OAuth callback failed: missing id or email in profile');
         clearOAuthStateCookie(res);
         return res.redirect('/?auth_error=oauth_failed');
       }
@@ -143,7 +155,8 @@ export function createApiRouter({ db, store, engine, cfg = {}, fetchImpl = fetch
         displayName: profile.name || profile.email.split('@')[0],
         avatarUrl: profile.picture || null,
       });
-    } catch {
+    } catch (err) {
+      console.error('Google OAuth callback failed:', err);
       clearOAuthStateCookie(res);
       return res.redirect('/?auth_error=oauth_failed');
     }

@@ -33,6 +33,7 @@ export async function createAppServer(overrides = {}) {
   });
 
   const app = express();
+  app.set('trust proxy', 1);
   app.use(express.json());
   app.use('/api', createApiRouter({ db, store, engine, cfg }));
 
